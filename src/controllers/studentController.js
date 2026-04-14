@@ -3,6 +3,7 @@ const Note = require('../models/noteModel');
 const { parseCSV, validateCourseNoteEntry } = require('../utils/validators');
 
 class StudentController {
+    // Optionally accepts a model for easier testing/mocking.
     constructor(studentModel) {
         this.studentModel = studentModel || Student;
 
@@ -16,6 +17,7 @@ class StudentController {
         this.processCourseNotes = this.processCourseNotes.bind(this);
     }
 
+    // Create a new student document.
     async createStudent(req, res) {
         try {
             const student = await this.studentModel.create(req.body);
@@ -25,6 +27,7 @@ class StudentController {
         }
     }
 
+    // Return all students.
     async getAllStudents(req, res) {
         try {
             const students = await this.studentModel.find();
@@ -34,6 +37,7 @@ class StudentController {
         }
     }
 
+    // Return a single student by MongoDB id.
     async getStudentById(req, res) {
         try {
             const student = await this.studentModel.findById(req.params.id);
@@ -46,6 +50,7 @@ class StudentController {
         }
     }
 
+    // Update a student by MongoDB id.
     async updateStudent(req, res) {
         try {
             const student = await this.studentModel.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -58,6 +63,7 @@ class StudentController {
         }
     }
 
+    // Delete a student by MongoDB id.
     async deleteStudent(req, res) {
         try {
             const student = await this.studentModel.findByIdAndDelete(req.params.id);
@@ -70,6 +76,7 @@ class StudentController {
         }
     }
 
+    // Add an integer note for a specific student.
     async createStudentNote(req, res) {
         try {
             const { note } = req.body;
@@ -89,6 +96,7 @@ class StudentController {
         }
     }
 
+    // Parse and validate a CSV file, then import valid rows as students.
     async importStudentsFromCSV(req, res) {
         try {
             const { filePath } = req.body;
@@ -132,6 +140,7 @@ class StudentController {
         }
     }
 
+    // Validate course-note entries and return summary messages per student.
     processCourseNotes(req, res) {
         try {
             const entries = req.body;
@@ -156,6 +165,7 @@ class StudentController {
                 return res.status(400).json({ message: 'No valid entries found.', errors });
             }
 
+            // Group notes by studentId to compute per-student course count and average.
             const grouped = validEntries.reduce((acc, e) => {
                 if (!acc[e.studentId]) acc[e.studentId] = [];
                 acc[e.studentId].push(e.courseNote);
